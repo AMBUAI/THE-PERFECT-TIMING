@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070c" />
+  <meta name="description" content="One tap separates perfect from failure. A precision one-tap arcade game." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Perfect Timing" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>THE PERFECT TIMING — Precision Arcade</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="charcoal">
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">THE PERFECT TIMING</span>
+        <span class="brand-status"><i></i> SYS_ONLINE</span>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="installBtn" type="button" hidden>Install</button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Toggle sound">
+          <span id="soundIcon">♪</span>
+        </button>
+        <button class="ghost-btn" id="settingsBtn" type="button">Settings</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- TITLE SCREEN -->
+      <section class="screen screen--title active" id="titleScreen">
+        <div class="title-layout">
+          <div class="title-copy">
+            <div class="system-strip"><span class="sys-dot"></span> CALIBRATION READY <span class="sys-rule"></span> BUILD 03</div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> PRECISION ARCADE</p>
+            <h1 class="hero-title">THE<br /><span>PERFECT</span><br />TIMING</h1>
+            <p class="tagline">&ldquo;One tap separates perfect from failure.&rdquo;</p>
+
+            <div class="section-label">SELECT MODE</div>
+            <div class="mode-grid" id="modeGrid">
+              <button class="mode-card" type="button" data-mode="classic">
+                <span class="mode-index">01</span>
+                <span class="mode-name">Classic</span>
+                <span class="mode-desc">3 misses allowed</span>
+              </button>
+              <button class="mode-card" type="button" data-mode="oneshot">
+                <span class="mode-index">02</span>
+                <span class="mode-name">One Shot</span>
+                <span class="mode-desc">One attempt per round</span>
+              </button>
+              <button class="mode-card" type="button" data-mode="endless">
+                <span class="mode-index">03</span>
+                <span class="mode-name">Endless</span>
+                <span class="mode-desc">Build the longest streak</span>
+              </button>
+              <button class="mode-card" type="button" data-mode="zen">
+                <span class="mode-index">04</span>
+                <span class="mode-name">Zen</span>
+                <span class="mode-desc">No failure. Just precision.</span>
+              </button>
+              <button class="mode-card mode-card--wide" type="button" data-mode="challenge">
+                <span class="mode-index">05</span>
+                <span class="mode-name">Challenge</span>
+                <span class="mode-desc">8 fixed precision tests</span>
+              </button>
+            </div>
+
+            <div class="title-secondary">
+              <button class="text-btn" type="button" data-modal="collection">Collection</button>
+              <button class="text-btn" type="button" data-modal="achievements">Achievements</button>
+              <button class="text-btn" type="button" data-modal="how">How to play</button>
+            </div>
+          </div>
+
+          <div class="title-dial-wrap">
+            <div class="dial-frame">
+              <canvas id="titleCanvas" aria-label="Decorative rotating dial"></canvas>
+              <div class="dial-hud" aria-hidden="true"><span>AZIMUTH</span><span>TRK 090</span><span>SYNC</span></div>
+            </div>
+            <p class="dial-caption">STOP THE NEEDLE IN THE LIGHT</p>
+          </div>
+        </div>
+
+        <div class="stats-strip" id="statsStrip">
+          <div class="stat-card"><span>PERSONAL BEST</span><strong id="statBest">0</strong></div>
+          <div class="stat-card"><span>HIGHEST STREAK</span><strong id="statStreak">0</strong></div>
+          <div class="stat-card"><span>PERFECT RATE</span><strong id="statPerfect">0%</strong></div>
+          <div class="stat-card"><span>TOTAL ATTEMPTS</span><strong id="statAttempts">0</strong></div>
+        </div>
+      </section>
+
+      <!-- GAME SCREEN -->
+      <section class="screen screen--game" id="gameScreen">
+        <div class="hud">
+          <div class="hud-left">
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause" title="Pause (Esc)">❚❚</button>
+            <div class="hud-mode">
+              <strong id="modeLabel">CLASSIC</strong>
+              <span id="roundLabel">ROUND 1</span>
+            </div>
+          </div>
+
+          <div class="hud-score">
+            <span class="hud-score-label">SCORE</span>
+            <strong id="scoreVal">0</strong>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-stat"><span>BEST</span><strong id="bestVal">0</strong></div>
+            <div class="hud-stat"><span>STREAK</span><strong id="streakVal">0</strong></div>
+            <div class="hud-stat hud-stat--mult"><span>MULTIPLIER</span><strong id="multVal">×1</strong></div>
+          </div>
+        </div>
+
+        <div class="special-banner" id="specialBanner" aria-live="polite"></div>
+
+        <div class="game-stage">
+          <div class="stage-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <canvas id="gameCanvas" aria-label="Game dial — tap or press space to stop the needle"></canvas>
+          <div class="tap-hint" id="tapHint">TAP TO STOP <kbd>SPACE</kbd></div>
+        </div>
+
+        <div class="game-footer">
+          <div class="lives" id="livesDisplay"></div>
+          <div class="accuracy-legend" id="accuracyLegend"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast-layer" id="toastLayer" aria-live="polite"></div>
+
+    <!-- GAME OVER -->
+    <div class="overlay" id="gameoverOverlay" hidden>
+      <div class="result-panel">
+        <p class="result-kicker" id="resultKicker">RUN COMPLETE</p>
+        <h2 id="resultTitle">NICE TIMING</h2>
+        <p class="result-sub" id="resultSub"></p>
+        <div class="result-grid">
+          <div><span>SCORE</span><strong id="resultScore">0</strong></div>
+          <div><span>BEST STREAK</span><strong id="resultStreak">0</strong></div>
+          <div><span>PERFECT HITS</span><strong id="resultPerfect">0</strong></div>
+          <div><span>PERFECT RATE</span><strong id="resultRate">0%</strong></div>
+        </div>
+        <p class="result-new" id="resultNew" hidden>NEW PERSONAL BEST</p>
+        <div class="result-actions">
+          <button class="primary-btn" id="retryBtn" type="button">PLAY AGAIN</button>
+          <button class="ghost-btn" id="menuBtn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE -->
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="result-panel result-panel--small">
+        <p class="result-kicker">PAUSED</p>
+        <h2>TAKE A BREATH</h2>
+        <p class="result-sub">The dial is frozen. Resume when ready.</p>
+        <div class="result-actions">
+          <button class="primary-btn" id="resumeBtn" type="button">RESUME</button>
+          <button class="ghost-btn" id="quitBtn" type="button">QUIT RUN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="overlay overlay--modal" id="modalOverlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      var deferredPrompt = null;
+      var installBtn = document.getElementById('installBtn');
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () {
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+    })();
+  </script>
+  <script src="game.js"></script>
+</body>
+</html>
