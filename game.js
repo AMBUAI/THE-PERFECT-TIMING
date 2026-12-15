@@ -1773,71 +1773,93 @@
       null;
   }
 
-  function isFullscreenSupported() {
+  function isNativeFullscreenAllowed() {
+    if (typeof document.fullscreenEnabled === 'boolean') return document.fullscreenEnabled;
+    if (typeof document.webkitFullscreenEnabled === 'boolean') return document.webkitFullscreenEnabled;
+    if (typeof document.mozFullScreenEnabled === 'boolean') return document.mozFullScreenEnabled;
+    if (typeof document.msFullscreenEnabled === 'boolean') return document.msFullscreenEnabled;
     const el = document.documentElement;
-    return !!(
-      document.fullscreenEnabled ||
-      document.webkitFullscreenEnabled ||
-      document.mozFullScreenEnabled ||
-      document.msFullscreenEnabled ||
-      el.requestFullscreen ||
-      el.webkitRequestFullscreen ||
-      el.mozRequestFullScreen ||
-      el.msRequestFullscreen
-    );
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+  }
+
+  function isPseudoFullscreen() {
+    return document.body.classList.contains('pseudo-fullscreen');
+  }
+
+  function setPseudoFullscreen(active) {
+    document.documentElement.classList.toggle('pseudo-fullscreen', !!active);
+    document.body.classList.toggle('pseudo-fullscreen', !!active);
+    lastWall = performance.now();
+    updateFullscreenButton();
+  }
+
+  function isFullscreenActive() {
+    return !!getFullscreenElement() || isPseudoFullscreen();
   }
 
   function updateFullscreenButton() {
     if (!els.fullscreenBtn || !els.fullscreenIcon) return;
-    const active = !!getFullscreenElement();
-    const supported = isFullscreenSupported();
+    const active = isFullscreenActive();
     els.fullscreenIcon.innerHTML = active ? FULLSCREEN_EXIT_SVG : FULLSCREEN_ENTER_SVG;
     els.fullscreenBtn.classList.toggle('is-active', active);
     els.fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     els.fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
-    els.fullscreenBtn.title = !supported
-      ? 'Fullscreen unavailable on this browser'
-      : active ? 'Exit fullscreen' : 'Enter fullscreen';
+    els.fullscreenBtn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+  }
+
+  function requestNativeFullscreenOn(target) {
+    const reqFn = target.requestFullscreen ||
+      target.webkitRequestFullscreen ||
+      target.mozRequestFullScreen ||
+      target.msRequestFullscreen;
+    if (!reqFn) return Promise.reject(new Error('Unsupported'));
+    try {
+      const res = reqFn.call(target);
+      if (res && typeof res.then === 'function') return res;
+      return Promise.resolve();
+    } catch (err) {
+      return Promise.reject(err);
+    }
   }
 
   function toggleFullscreen() {
     const activeEl = getFullscreenElement();
-    try {
-      if (activeEl) {
-        const exitFn = document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen ||
-          document.msExitFullscreen;
-        if (exitFn) {
+    if (activeEl) {
+      const exitFn = document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (exitFn) {
+        try {
           const res = exitFn.call(document);
           if (res && typeof res.catch === 'function') {
-            res.catch(() => toast('FULLSCREEN', 'Unable to exit fullscreen right now.', null));
+            res.catch(() => setPseudoFullscreen(false));
           }
-        }
-      } else {
-        if (!isFullscreenSupported()) {
-          toast('FULLSCREEN', 'Fullscreen mode is not supported by this browser.', null);
-          return;
-        }
-        const root = document.documentElement;
-        const reqFn = root.requestFullscreen ||
-          root.webkitRequestFullscreen ||
-          root.mozRequestFullScreen ||
-          root.msRequestFullscreen;
-        if (!reqFn) {
-          toast('FULLSCREEN', 'Fullscreen mode is not supported by this browser.', null);
-          return;
-        }
-        const res = root.requestFullscreen
-          ? root.requestFullscreen({ navigationUI: 'hide' })
-          : reqFn.call(root);
-        if (res && typeof res.catch === 'function') {
-          res.catch(() => toast('FULLSCREEN', 'Fullscreen request was blocked by the browser.', null));
+        } catch (_e) {
+          setPseudoFullscreen(false);
         }
       }
-    } catch (e) {
-      toast('FULLSCREEN', 'Fullscreen mode is unavailable in this environment.', null);
+      if (isPseudoFullscreen()) setPseudoFullscreen(false);
+      return;
     }
+
+    if (isPseudoFullscreen()) {
+      setPseudoFullscreen(false);
+      return;
+    }
+
+    if (!isNativeFullscreenAllowed()) {
+      setPseudoFullscreen(true);
+      toast('FULLSCREEN VIEW', 'Expanded viewport active (OS fullscreen restricted by embed/browser).', null);
+      return;
+    }
+
+    requestNativeFullscreenOn(document.documentElement)
+      .catch(() => requestNativeFullscreenOn(document.body))
+      .catch(() => {
+        setPseudoFullscreen(true);
+        toast('FULLSCREEN VIEW', 'Expanded viewport active (OS fullscreen restricted by embed/browser).', null);
+      });
   }
 
   if (els.fullscreenBtn) {
@@ -1849,6 +1871,10 @@
 
   ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
     document.addEventListener(evt, () => {
+      if (!getFullscreenElement() && isPseudoFullscreen()) {
+        document.documentElement.classList.remove('pseudo-fullscreen');
+        document.body.classList.remove('pseudo-fullscreen');
+      }
       lastWall = performance.now();
       updateFullscreenButton();
     });
@@ -1909,6 +1935,7 @@
     if (e.key === 'Escape') {
       if (!els.modalOverlay.hidden) closeModal();
       else if (screenName === 'game') togglePause();
+      else if (isPseudoFullscreen()) setPseudoFullscreen(false);
       return;
     }
     if ((e.key === 'p' || e.key === 'P') && screenName === 'game' && els.modalOverlay.hidden) togglePause();

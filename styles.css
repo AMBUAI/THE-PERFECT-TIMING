@@ -788,6 +788,39 @@ body[data-theme="mono"] .primary-btn { color: #0a0a0a; }
 @keyframes toastIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 .toast.out { opacity: 0; transform: translateX(16px); transition: 220ms; }
 
+/* ---------------- fullscreen expansion ---------------- */
+:fullscreen .app,
+:-webkit-full-screen .app,
+body.pseudo-fullscreen .app {
+  max-width: none;
+  width: 100vw;
+  height: 100dvh;
+  padding:
+    env(safe-area-inset-top, 0px)
+    max(clamp(12px, 2vw, 28px), env(safe-area-inset-right, 0px))
+    max(clamp(6px, 1dvh, 14px), env(safe-area-inset-bottom, 0px))
+    max(clamp(12px, 2vw, 28px), env(safe-area-inset-left, 0px));
+}
+:fullscreen .topbar,
+:-webkit-full-screen .topbar,
+body.pseudo-fullscreen .topbar {
+  height: clamp(44px, 5.8dvh, 56px);
+}
+:fullscreen .game-stage::before,
+:fullscreen .game-stage canvas,
+:-webkit-full-screen .game-stage::before,
+:-webkit-full-screen .game-stage canvas,
+body.pseudo-fullscreen .game-stage::before,
+body.pseudo-fullscreen .game-stage canvas {
+  width: min(96cqw, calc(100cqh - 24px), 740px);
+  height: min(96cqw, calc(100cqh - 24px), 740px);
+}
+@media (min-width: 821px) {
+  body.pseudo-fullscreen .dial-frame {
+    width: min(100%, 48dvh, 480px);
+  }
+}
+
 /* ---------------- responsive ---------------- */
 @media (max-width: 820px) {
   .title-layout { grid-template-columns: 1fr; gap: 10px; align-content: space-evenly; }
