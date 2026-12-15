@@ -796,7 +796,6 @@ body[data-theme="mono"] .primary-btn { color: #0a0a0a; }
 
 /* ---------------- fullscreen expansion ---------------- */
 :fullscreen .app,
-:-webkit-full-screen .app,
 body.pseudo-fullscreen .app {
   max-width: none;
   width: 100vw;
@@ -807,21 +806,37 @@ body.pseudo-fullscreen .app {
     max(clamp(6px, 1dvh, 14px), env(safe-area-inset-bottom, 0px))
     max(clamp(12px, 2vw, 28px), env(safe-area-inset-left, 0px));
 }
+:-webkit-full-screen .app {
+  max-width: none;
+  width: 100vw;
+  height: 100dvh;
+  padding:
+    env(safe-area-inset-top, 0px)
+    max(clamp(12px, 2vw, 28px), env(safe-area-inset-right, 0px))
+    max(clamp(6px, 1dvh, 14px), env(safe-area-inset-bottom, 0px))
+    max(clamp(12px, 2vw, 28px), env(safe-area-inset-left, 0px));
+}
 :fullscreen .topbar,
-:-webkit-full-screen .topbar,
 body.pseudo-fullscreen .topbar {
+  height: clamp(44px, 5.8dvh, 56px);
+}
+:-webkit-full-screen .topbar {
   height: clamp(44px, 5.8dvh, 56px);
 }
 :fullscreen .game-stage::before,
 :fullscreen .game-stage canvas,
-:-webkit-full-screen .game-stage::before,
-:-webkit-full-screen .game-stage canvas,
 body.pseudo-fullscreen .game-stage::before,
 body.pseudo-fullscreen .game-stage canvas {
   width: min(96cqw, calc(100cqh - 24px), 740px);
   height: min(96cqw, calc(100cqh - 24px), 740px);
 }
+:-webkit-full-screen .game-stage::before,
+:-webkit-full-screen .game-stage canvas {
+  width: min(96cqw, calc(100cqh - 24px), 740px);
+  height: min(96cqw, calc(100cqh - 24px), 740px);
+}
 @media (min-width: 821px) {
+  :fullscreen .dial-frame,
   body.pseudo-fullscreen .dial-frame {
     width: min(100%, 48dvh, 480px);
   }

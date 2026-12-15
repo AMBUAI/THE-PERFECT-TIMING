@@ -4,22 +4,16 @@ A precision one-tap arcade game. Stop a rotating needle inside a glowing target;
 
 ## Run
 
-Open `index.html` in a modern browser. For full PWA behavior (install prompt, offline play, service worker), serve the folder over HTTP/HTTPS or localhost — service workers do not run from `file://`.
+- **Local development server**: `npm run dev` (serves on `http://localhost:3000`)
+- **Production static build**: `npm run build` (generates and verifies `dist/`)
 
-There are no dependencies and no build step. Progress is saved in `localStorage`.
-
-### PWA
-
-- `manifest.webmanifest` — install metadata, standalone display, icon set. `start_url` is `./` so the installed app launches the app root; hosts that 404 on `/index.html` still work.
-- `sw.js` — app-shell cache. Navigations are network-first with a cached-shell fallback; static assets are cache-first.
-- `icons/` — generated PNG icons including maskable variants
-
-When the browser fires `beforeinstallprompt`, an **Install** button appears in the top bar. Bump `CACHE_VERSION` in `sw.js` after changing app-shell files. If an already-installed PWA still opens the old URL, uninstall it once and reinstall it — Android caches the manifest's `start_url` at install time.
+Progress is saved locally in `localStorage`.
 
 ## Controls
 
 - **Tap the dial** or **Space / Enter** — stop the needle
 - **Esc / P** — pause or resume
+- **Fullscreen button** — toggle fullscreen / expanded viewport
 - **Settings** — audio levels, needle movement tone, accuracy preset
 
 ## Modes

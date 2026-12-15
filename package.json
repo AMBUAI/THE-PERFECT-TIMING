@@ -10,7 +10,7 @@
     "lint": "node --check server.js && node --check game.js && node --check scripts/build.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": "22.x"
   },
   "dependencies": {
     "express": "^4.21.2"

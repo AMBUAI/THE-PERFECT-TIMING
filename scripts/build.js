@@ -28,8 +28,30 @@ for (const dir of DIRS) {
   fs.cpSync(srcDir, destDir, { recursive: true });
 }
 
-// Verify all local asset references in index.html exist in dist/
+// Verify all build outputs and local asset references in dist/index.html
 const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+if (!html.includes('<div class="app"') || !html.includes('href="/styles.css"') || !html.includes('src="/game.js"')) {
+  throw new Error('dist/index.html is missing required application entry markup or root asset links');
+}
+
+for (const file of FILES) {
+  const stat = fs.statSync(path.join(DIST, file));
+  if (stat.size === 0) {
+    throw new Error(`Built file is empty: dist/${file}`);
+  }
+}
+
+const iconFiles = fs.readdirSync(path.join(DIST, 'icons'));
+if (iconFiles.length === 0) {
+  throw new Error('dist/icons/ contains no icon assets');
+}
+for (const icon of iconFiles) {
+  const stat = fs.statSync(path.join(DIST, 'icons', icon));
+  if (stat.size === 0) {
+    throw new Error(`Icon asset is empty: dist/icons/${icon}`);
+  }
+}
+
 const assetMatches = [...html.matchAll(/(?:href|src)=["'](\/[^"']+)["']/g)];
 for (const match of assetMatches) {
   const relPath = match[1].replace(/^\/+/, '');
@@ -39,4 +61,4 @@ for (const match of assetMatches) {
   }
 }
 
-console.log(`Production build complete -> dist/ (${FILES.length} root files + ${DIRS.length} asset directory verified)`);
+console.log(`Production build complete -> dist/ (${FILES.length} root files + ${iconFiles.length} icons verified)`);

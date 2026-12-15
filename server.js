@@ -8,7 +8,8 @@ const ROOT = __dirname;
 
 app.use((req, res, next) => {
   const blocked = ['/server.js', '/package.json', '/package-lock.json', '/bun.lock', '/vercel.json', '/README.md', '/LICENSE'];
-  if (blocked.includes(req.path) || req.path.startsWith('/scripts/')) {
+  const baseName = path.posix.basename(req.path);
+  if (blocked.includes(req.path) || baseName.startsWith('.') || req.path.startsWith('/scripts/') || req.path.startsWith('/dist/')) {
     return res.status(404).end();
   }
   next();
