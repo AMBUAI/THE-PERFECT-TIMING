@@ -7,7 +7,8 @@ const HOST = '0.0.0.0';
 const ROOT = __dirname;
 
 app.use((req, res, next) => {
-  if (req.path === '/server.js' || req.path === '/package.json' || req.path === '/package-lock.json') {
+  const blocked = ['/server.js', '/package.json', '/package-lock.json', '/bun.lock', '/vercel.json', '/README.md', '/LICENSE'];
+  if (blocked.includes(req.path) || req.path.startsWith('/scripts/')) {
     return res.status(404).end();
   }
   next();

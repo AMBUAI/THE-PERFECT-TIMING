@@ -16,6 +16,10 @@ logs/
 .env.local
 .env.*.local
 
+# build & deploy
+dist/
+.vercel
+
 # misc
 .DS_Store
 Thumbs.db
