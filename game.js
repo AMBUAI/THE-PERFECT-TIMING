@@ -72,7 +72,7 @@
 
   const BAND_POINTS = { perfect: 100, excellent: 65, great: 40, good: 20 };
   const BAND_LABELS = { perfect: 'PERFECT', excellent: 'EXCELLENT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
-  const BAND_COLORS = { perfect: '#ffd54d', excellent: '#00f0ff', great: '#ff3bd4', good: '#55ffa8', miss: '#ff4d6d' };
+  const BAND_COLORS = { perfect: '#e0b861', excellent: '#67b7d1', great: '#9d9be8', good: '#68b996', miss: '#d96b76' };
 
   const MODES = {
     classic: { label: 'CLASSIC', lives: 3 },
@@ -107,18 +107,18 @@
   };
 
   const SKINS = {
-    neon: { accent: '#00f0ff', accent2: '#ff3bd4', gold: '#ffd54d', needle: '#ffffff' },
-    aurora: { accent: '#00ffd0', accent2: '#9b7bff', gold: '#ffe066', needle: '#eafffb' },
-    ember: { accent: '#ff8a3d', accent2: '#ff3b8e', gold: '#ffe66d', needle: '#fff4e6' },
-    mono: { accent: '#e8edf2', accent2: '#9aa3ad', gold: '#d9dee3', needle: '#ffffff' },
-    clock: { accent: '#d8d2c0', accent2: '#c8a961', gold: '#ffdf8a', needle: '#fff7e0' }
+    neon: { accent: '#67b7d1', accent2: '#8e9ec4', gold: '#e0b861', needle: '#eef4fa' },
+    aurora: { accent: '#62bfa8', accent2: '#8b8fd4', gold: '#e0c170', needle: '#eaf6f3' },
+    ember: { accent: '#d98c5f', accent2: '#c76c7e', gold: '#e6be6a', needle: '#f7eee8' },
+    mono: { accent: '#cfd8e3', accent2: '#8a96a3', gold: '#c2cbd4', needle: '#f5f7fa' },
+    clock: { accent: '#cfc7b4', accent2: '#b89f68', gold: '#e2c478', needle: '#f7f2e4' }
   };
 
   const COSMETICS = {
     skins: [
-      { id: 'neon', name: 'Neon Halo', desc: 'The original turquoise glow.', req: 'Default' },
-      { id: 'aurora', name: 'Aurora', desc: 'Cool blue with violet edges.', req: 'Land 25 perfect hits.' },
-      { id: 'ember', name: 'Ember', desc: 'Warm orange and rose.', req: 'Reach a 10-hit streak.' },
+      { id: 'neon', name: 'Orbital Slate', desc: 'Calibrated steel-cyan telemetry.', req: 'Default' },
+      { id: 'aurora', name: 'Aurora', desc: 'Mineral sage with muted indigo.', req: 'Land 25 perfect hits.' },
+      { id: 'ember', name: 'Ember', desc: 'Warm copper and slate rose.', req: 'Reach a 10-hit streak.' },
       { id: 'mono', name: 'Monochrome', desc: 'Everything in shades of light.', req: 'A hidden centre on the title dial.' },
       { id: 'clock', name: 'Clockface', desc: 'Numerals and hour marks.', req: 'A perfect strike at twelve in Zen.' }
     ],
@@ -602,7 +602,8 @@
   [
     'titleScreen', 'gameScreen', 'modeGrid', 'statsStrip',
     'statBest', 'statStreak', 'statPerfect', 'statAttempts',
-    'titleCanvas', 'gameCanvas', 'soundBtn', 'soundIcon', 'settingsBtn',
+    'titleCanvas', 'gameCanvas', 'fullscreenBtn', 'fullscreenIcon',
+    'soundBtn', 'soundIcon', 'settingsBtn',
     'pauseBtn', 'modeLabel', 'roundLabel', 'scoreVal', 'bestVal', 'streakVal',
     'multVal', 'specialBanner', 'tapHint', 'livesDisplay', 'accuracyLegend',
     'gameoverOverlay', 'resultKicker', 'resultTitle', 'resultSub',
@@ -1190,7 +1191,7 @@
 
   function palette() {
     const theme = document.body.dataset.theme;
-    if (theme === 'mono') return { accent: '#e8edf2', accent2: '#9aa3ad', gold: '#d9dee3', needle: '#ffffff' };
+    if (theme === 'mono') return { accent: '#cfd8e3', accent2: '#8a96a3', gold: '#c2cbd4', needle: '#f5f7fa' };
     return SKINS[store.equipped.skin] || SKINS.neon;
   }
 
@@ -1198,28 +1199,27 @@
     const t = opts.t || 0;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 1.4);
-    halo.addColorStop(0, hexA(C.accent, 0.09));
-    halo.addColorStop(0.55, hexA(C.accent, 0.025));
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 1.25);
+    halo.addColorStop(0, hexA(C.accent, 0.045));
+    halo.addColorStop(0.6, hexA(C.accent, 0.015));
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.4, 0, TAU);
+    ctx.arc(cx, cy, R * 1.25, 0, TAU);
     ctx.fill();
 
-    // rotating sweep
+    // subtle radar sweep
     if (!opts.invisibleDial) {
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate((t / 2400) % TAU);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.rotate((t / 2800) % TAU);
       const sweep = ctx.createLinearGradient(0, 0, R, 0);
-      sweep.addColorStop(0, hexA(C.accent, 0.12));
+      sweep.addColorStop(0, hexA(C.accent, 0.065));
       sweep.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sweep;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, R * 0.97, -0.42, 0);
+      ctx.arc(0, 0, R * 0.96, -0.36, 0);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -1270,8 +1270,8 @@
     if (!opts.invisibleDial) {
       // cardinal data labels
       ctx.save();
-      ctx.fillStyle = hexA(C.accent2, 0.55);
-      ctx.font = '900 ' + Math.round(R * 0.048) + 'px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = hexA(C.accent2, 0.65);
+      ctx.font = '500 ' + Math.round(R * 0.046) + 'px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const labels = [['000', 0], ['090', 90], ['180', 180], ['270', 270]];
@@ -1313,28 +1313,21 @@
     const alpha = target.alphaAt(t);
     const a0 = (angle - target.halfWidth) * RAD - Math.PI / 2;
     const a1 = (angle + target.halfWidth) * RAD - Math.PI / 2;
-    const pulse = target.kind === 'golden' ? 0.72 + 0.28 * Math.sin(t / 110) : 1;
+    const pulse = target.kind === 'golden' ? 0.8 + 0.2 * Math.sin(t / 130) : 1;
     const track = R * 0.79;
 
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.lineCap = 'butt';
 
-    // wide charge band
-    ctx.shadowColor = color;
-    ctx.shadowBlur = R * (target.kind === 'golden' ? 0.2 * pulse : 0.11);
-    ctx.strokeStyle = hexA(color, 0.2);
-    ctx.lineWidth = R * 0.105;
+    // calibrated zone fill
+    ctx.strokeStyle = hexA(color, 0.16 * pulse);
+    ctx.lineWidth = R * 0.1;
     ctx.beginPath(); ctx.arc(cx, cy, track, a0, a1); ctx.stroke();
 
-    // bright rail
-    const rail = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-    rail.addColorStop(0, hexA(color, 0.35));
-    rail.addColorStop(0.5, color);
-    rail.addColorStop(1, hexA(C.accent2, 0.75));
-    ctx.shadowBlur = R * 0.05;
-    ctx.strokeStyle = rail;
-    ctx.lineWidth = R * 0.022;
+    // crisp precision rail
+    ctx.strokeStyle = color;
+    ctx.lineWidth = R * 0.02;
     ctx.beginPath(); ctx.arc(cx, cy, track, a0, a1); ctx.stroke();
 
     // end gates
@@ -1342,11 +1335,10 @@
       const rad = a * RAD;
       const nx = Math.sin(rad), ny = -Math.cos(rad);
       ctx.strokeStyle = color;
-      ctx.shadowBlur = R * 0.05;
-      ctx.lineWidth = R * 0.012;
+      ctx.lineWidth = Math.max(1.2, R * 0.011);
       ctx.beginPath();
-      ctx.moveTo(cx + nx * (track - R * 0.075), cy + ny * (track - R * 0.075));
-      ctx.lineTo(cx + nx * (track + R * 0.075), cy + ny * (track + R * 0.075));
+      ctx.moveTo(cx + nx * (track - R * 0.072), cy + ny * (track - R * 0.072));
+      ctx.lineTo(cx + nx * (track + R * 0.072), cy + ny * (track + R * 0.072));
       ctx.stroke();
     });
 
@@ -1357,8 +1349,7 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = color;
-    ctx.shadowBlur = R * 0.09;
+    ctx.fillStyle = '#eef4fa';
     ctx.fillRect(-R * 0.011, -R * 0.011, R * 0.022, R * 0.022);
     ctx.restore();
 
@@ -1368,7 +1359,8 @@
         const sx = cx + Math.sin(sa * RAD) * R * 0.93;
         const sy = cy - Math.cos(sa * RAD) * R * 0.93;
         ctx.globalAlpha = alpha * (0.35 + 0.45 * Math.sin(t / 180 + i * 1.7));
-        ctx.fillRect(sx - 1, sy - 1, 2.4, 2.4);
+        ctx.fillStyle = color;
+        ctx.fillRect(sx - 1, sy - 1, 2.2, 2.2);
       }
     }
     ctx.restore();
@@ -1385,30 +1377,26 @@
     ctx.save();
     ctx.lineCap = 'round';
 
-    // afterimage trail
-    const trail = style === 'comet' ? 9 : 4;
+    // subtle precision motion trail
+    const trail = style === 'comet' ? 8 : 3;
     for (let i = trail; i >= 1; i--) {
-      const ta = angle - dir * i * (style === 'comet' ? 3.1 : 1.9);
-      const tr = len * (1 - i * 0.022);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = hexA(C.accent, 0.028 + (trail - i) * 0.016);
-      ctx.lineWidth = R * 0.03 * (1 - i / (trail + 2));
+      const ta = angle - dir * i * (style === 'comet' ? 2.8 : 1.7);
+      const tr = len * (1 - i * 0.02);
+      ctx.strokeStyle = hexA(C.accent, 0.02 + (trail - i) * 0.014);
+      ctx.lineWidth = R * 0.022 * (1 - i / (trail + 2));
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.sin(ta * RAD) * tr, cy - Math.cos(ta * RAD) * tr);
       ctx.stroke();
     }
-    ctx.globalCompositeOperation = 'source-over';
 
-    // beam glow
-    ctx.shadowColor = C.needle;
-    ctx.shadowBlur = R * 0.09;
-    ctx.strokeStyle = hexA(C.accent, 0.42);
-    ctx.lineWidth = R * 0.05;
+    // subtle backing rail
+    ctx.strokeStyle = hexA(C.accent, 0.22);
+    ctx.lineWidth = R * 0.032;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
 
     const beam = ctx.createLinearGradient(cx, cy, tipX, tipY);
-    beam.addColorStop(0, hexA(C.needle, 0.15));
+    beam.addColorStop(0, hexA(C.needle, 0.28));
     beam.addColorStop(0.55, C.needle);
     beam.addColorStop(1, '#ffffff');
 
@@ -1424,17 +1412,15 @@
       ctx.lineWidth = R * 0.01;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
       ctx.fillStyle = C.needle;
-      ctx.shadowBlur = R * 0.13;
-      ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.032, 0, TAU); ctx.fill();
-      ctx.strokeStyle = hexA(C.accent, 0.8);
+      ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.03, 0, TAU); ctx.fill();
+      ctx.strokeStyle = hexA(C.accent, 0.85);
       ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.052, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.05, 0, TAU); ctx.stroke();
     } else {
       // blade
-      const wBase = R * 0.014;
-      const wTip = R * 0.0025;
+      const wBase = R * 0.013;
+      const wTip = R * 0.0022;
       ctx.fillStyle = beam;
-      ctx.shadowBlur = R * 0.07;
       ctx.beginPath();
       ctx.moveTo(cx + px * wBase, cy + py * wBase);
       ctx.lineTo(tipX + px * wTip, tipY + py * wTip);
@@ -1445,15 +1431,14 @@
     }
 
     // tip reticle
-    ctx.shadowBlur = R * 0.06;
-    ctx.strokeStyle = hexA(C.accent, 0.85);
+    ctx.strokeStyle = hexA(C.accent, 0.9);
     ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.028, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tipX, tipY, R * 0.026, 0, TAU); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(tipX - R * 0.042, tipY); ctx.lineTo(tipX - R * 0.034, tipY);
-    ctx.moveTo(tipX + R * 0.034, tipY); ctx.lineTo(tipX + R * 0.042, tipY);
-    ctx.moveTo(tipX, tipY - R * 0.042); ctx.lineTo(tipX, tipY - R * 0.034);
-    ctx.moveTo(tipX, tipY + R * 0.034); ctx.lineTo(tipX, tipY + R * 0.042);
+    ctx.moveTo(tipX - R * 0.04, tipY); ctx.lineTo(tipX - R * 0.032, tipY);
+    ctx.moveTo(tipX + R * 0.032, tipY); ctx.lineTo(tipX + R * 0.04, tipY);
+    ctx.moveTo(tipX, tipY - R * 0.04); ctx.lineTo(tipX, tipY - R * 0.032);
+    ctx.moveTo(tipX, tipY + R * 0.032); ctx.lineTo(tipX, tipY + R * 0.04);
     ctx.stroke();
 
     ctx.restore();
@@ -1461,19 +1446,19 @@
 
   function drawHub(ctx, cx, cy, R, C, t) {
     ctx.save();
-    const pulse = (Math.sin(t / 280) + 1) / 2;
+    const pulse = (Math.sin(t / 320) + 1) / 2;
 
     // pulse ring
-    ctx.strokeStyle = hexA(C.accent, 0.12 + pulse * 0.16);
+    ctx.strokeStyle = hexA(C.accent, 0.12 + pulse * 0.14);
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(cx, cy, R * (0.085 + pulse * 0.025), 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * (0.085 + pulse * 0.02), 0, TAU); ctx.stroke();
 
     // rotating hex reticle
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(t / 1400);
-    ctx.strokeStyle = hexA(C.accent, 0.55);
-    ctx.lineWidth = 1.4;
+    ctx.rotate(t / 1600);
+    ctx.strokeStyle = hexA(C.accent, 0.52);
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
       const ang = i / 6 * TAU;
@@ -1486,7 +1471,7 @@
     ctx.restore();
 
     // crosshair
-    ctx.strokeStyle = hexA(C.accent, 0.4);
+    ctx.strokeStyle = hexA(C.accent, 0.36);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx - R * 0.14, cy); ctx.lineTo(cx - R * 0.06, cy);
@@ -1496,19 +1481,17 @@
     ctx.stroke();
 
     // core
-    ctx.fillStyle = '#04070c';
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.045, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#080b10';
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.044, 0, TAU); ctx.fill();
     ctx.strokeStyle = hexA(C.needle, 0.85);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.045, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.044, 0, TAU); ctx.stroke();
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = C.needle;
-    ctx.shadowColor = C.needle;
-    ctx.shadowBlur = R * 0.06;
-    ctx.fillRect(-R * 0.014, -R * 0.014, R * 0.028, R * 0.028);
+    ctx.fillRect(-R * 0.013, -R * 0.013, R * 0.026, R * 0.026);
     ctx.restore();
 
     ctx.restore();
@@ -1517,12 +1500,9 @@
   function drawEffects(ctx) {
     if (!game) return;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
     game.particles.forEach(p => {
       ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill();
     });
     ctx.restore();
@@ -1532,10 +1512,8 @@
     ctx.textBaseline = 'middle';
     game.floaters.forEach(f => {
       ctx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
-      ctx.font = '800 ' + Math.round(effectGeometry().R * 0.052) + 'px ' + getComputedStyle(document.body).fontFamily;
+      ctx.font = '700 ' + Math.round(effectGeometry().R * 0.052) + 'px ' + getComputedStyle(document.body).fontFamily;
       ctx.fillStyle = f.color;
-      ctx.shadowColor = f.color;
-      ctx.shadowBlur = 16;
       ctx.fillText(f.text, f.x, f.y);
     });
     ctx.restore();
@@ -1784,6 +1762,98 @@
     applySettings();
   });
 
+  const FULLSCREEN_ENTER_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  const FULLSCREEN_EXIT_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+
+  function getFullscreenElement() {
+    return document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      null;
+  }
+
+  function isFullscreenSupported() {
+    const el = document.documentElement;
+    return !!(
+      document.fullscreenEnabled ||
+      document.webkitFullscreenEnabled ||
+      document.mozFullScreenEnabled ||
+      document.msFullscreenEnabled ||
+      el.requestFullscreen ||
+      el.webkitRequestFullscreen ||
+      el.mozRequestFullScreen ||
+      el.msRequestFullscreen
+    );
+  }
+
+  function updateFullscreenButton() {
+    if (!els.fullscreenBtn || !els.fullscreenIcon) return;
+    const active = !!getFullscreenElement();
+    const supported = isFullscreenSupported();
+    els.fullscreenIcon.innerHTML = active ? FULLSCREEN_EXIT_SVG : FULLSCREEN_ENTER_SVG;
+    els.fullscreenBtn.classList.toggle('is-active', active);
+    els.fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    els.fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    els.fullscreenBtn.title = !supported
+      ? 'Fullscreen unavailable on this browser'
+      : active ? 'Exit fullscreen' : 'Enter fullscreen';
+  }
+
+  function toggleFullscreen() {
+    const activeEl = getFullscreenElement();
+    try {
+      if (activeEl) {
+        const exitFn = document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (exitFn) {
+          const res = exitFn.call(document);
+          if (res && typeof res.catch === 'function') {
+            res.catch(() => toast('FULLSCREEN', 'Unable to exit fullscreen right now.', null));
+          }
+        }
+      } else {
+        if (!isFullscreenSupported()) {
+          toast('FULLSCREEN', 'Fullscreen mode is not supported by this browser.', null);
+          return;
+        }
+        const root = document.documentElement;
+        const reqFn = root.requestFullscreen ||
+          root.webkitRequestFullscreen ||
+          root.mozRequestFullScreen ||
+          root.msRequestFullscreen;
+        if (!reqFn) {
+          toast('FULLSCREEN', 'Fullscreen mode is not supported by this browser.', null);
+          return;
+        }
+        const res = root.requestFullscreen
+          ? root.requestFullscreen({ navigationUI: 'hide' })
+          : reqFn.call(root);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => toast('FULLSCREEN', 'Fullscreen request was blocked by the browser.', null));
+        }
+      }
+    } catch (e) {
+      toast('FULLSCREEN', 'Fullscreen mode is unavailable in this environment.', null);
+    }
+  }
+
+  if (els.fullscreenBtn) {
+    els.fullscreenBtn.addEventListener('click', () => {
+      toggleFullscreen();
+      els.fullscreenBtn.blur();
+    });
+  }
+
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+    document.addEventListener(evt, () => {
+      lastWall = performance.now();
+      updateFullscreenButton();
+    });
+  });
+
   els.soundBtn.addEventListener('click', () => {
     audio.ensure();
     store.settings.muted = !store.settings.muted;
@@ -1855,6 +1925,7 @@
 
   /* ------------------------------------------------------------------ boot */
   applySettings();
+  updateFullscreenButton();
   updateTitleStats();
   updateAccuracyLegend();
   setInterval(logicTick, 60);

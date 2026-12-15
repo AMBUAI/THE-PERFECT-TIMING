@@ -5,14 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05070c" />
   <meta name="description" content="One tap separates perfect from failure. A precision one-tap arcade game." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Perfect Timing" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>THE PERFECT TIMING — Precision Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-theme="charcoal">
@@ -21,10 +19,15 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">THE PERFECT TIMING</span>
-        <span class="brand-status"><i></i> SYS_ONLINE</span>
       </div>
       <div class="top-actions">
-        <button class="ghost-btn" id="installBtn" type="button" hidden>Install</button>
+        <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Toggle fullscreen">
+          <span id="fullscreenIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+            </svg>
+          </span>
+        </button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Toggle sound">
           <span id="soundIcon">♪</span>
         </button>
@@ -37,8 +40,7 @@
       <section class="screen screen--title active" id="titleScreen">
         <div class="title-layout">
           <div class="title-copy">
-            <div class="system-strip"><span class="sys-dot"></span> CALIBRATION READY <span class="sys-rule"></span> BUILD 03</div>
-            <p class="eyebrow"><span class="eyebrow-line"></span> PRECISION ARCADE</p>
+            <p class="eyebrow">PRECISION TIMING INSTRUMENT</p>
             <h1 class="hero-title">THE<br /><span>PERFECT</span><br />TIMING</h1>
             <p class="tagline">&ldquo;One tap separates perfect from failure.&rdquo;</p>
 
@@ -93,6 +95,8 @@
           <div class="stat-card"><span>PERFECT RATE</span><strong id="statPerfect">0%</strong></div>
           <div class="stat-card"><span>TOTAL ATTEMPTS</span><strong id="statAttempts">0</strong></div>
         </div>
+
+        <footer class="dashboard-credit">DEVELOPED BY PRAKALP STUDIOS</footer>
       </section>
 
       <!-- GAME SCREEN -->
@@ -177,38 +181,6 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
-
-      var deferredPrompt = null;
-      var installBtn = document.getElementById('installBtn');
-
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.hidden = false;
-      });
-
-      installBtn.addEventListener('click', function () {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.finally(function () {
-          deferredPrompt = null;
-          installBtn.hidden = true;
-        });
-      });
-
-      window.addEventListener('appinstalled', function () {
-        deferredPrompt = null;
-        installBtn.hidden = true;
-      });
-    })();
-  </script>
   <script src="game.js"></script>
 </body>
 </html>
